@@ -84,25 +84,33 @@ export const projects: Project[] = [
     year: "2026",
     url: "https://github.com/Shreyansh3700/nexus-rag",
     summary:
-      "A production-grade RAG platform for querying your own documents — authenticated multi-session chat, background document ingestion, hybrid retrieval, and real-time streaming answers.",
+      "A production-style RAG platform for querying your own documents — authenticated multi-session chat, idempotent background ingestion, hybrid retrieval with page-level citations, and real-time streaming answers, with design decisions driven by a retrieval eval harness.",
     highlights: [
       [
-        { text: "Async ingestion pipeline (ARQ, Redis, MinIO) processing " },
-        { text: "PDF, DOCX, TXT, Markdown, and CSV", emphasis: true },
-        { text: " documents in the background, preserving page-level metadata through parsing, chunking, embedding generation, and vector indexing." },
+        { text: "Built a retrieval eval harness (" },
+        { text: "35 scored questions over 7 documents", emphasis: true },
+        { text: ", public sources pinned by SHA-256) comparing dense, BM25, hybrid RRF, and cross-encoder modes. Reranking helped paraphrased queries but ranked the wrong document version first at ~250x the latency (~1.6 s vs ~6 ms p50 on CPU), so I added document- and version-aware selection that raised MRR " },
+        { text: "0.669 → 0.701 (RRF) and 0.734 (reranked)", emphasis: true },
+        { text: "." },
       ],
       [
-        { text: "Hybrid retrieval combining dense vector search with " },
+        { text: "Hybrid retrieval fusing dense vector search with " },
         { text: "BM25 sparse retrieval", emphasis: true },
-        { text: " via Reciprocal Rank Fusion (RRF) and Cross-Encoder re-ranking for citation-aware responses, built on a pluggable embedding/reranker architecture via dependency inversion." },
+        { text: " via Reciprocal Rank Fusion, plus an optional cross-encoder reranker split into its own microservice with a timeout and fallback to RRF order — removing PyTorch from the API image. Provider fallback chains for LLM and embeddings." },
       ],
       [
-        { text: "Secure JWT authentication, persistent conversation history and citation metadata in PostgreSQL, and " },
+        { text: "Idempotent async ingestion (ARQ, Redis, MinIO) for " },
+        { text: "PDF, DOCX, TXT, Markdown, and CSV", emphasis: true },
+        { text: ": deterministic chunk IDs, SHA-256 upload dedupe, retries with exponential backoff for transient errors only, and page-level metadata preserved for citations." },
+      ],
+      [
+        { text: "JWT authentication, persistent conversation history and citation metadata in PostgreSQL, and " },
         { text: "real-time token streaming via SSE", emphasis: true },
-        { text: " for low-latency interactions." },
+        { text: " to a React frontend." },
       ],
       [
-        { text: "Fully containerized with Docker Compose — FastAPI, PostgreSQL, Milvus, Redis, ARQ workers, MinIO, and etcd." },
+        { text: "96 unit tests", emphasis: true },
+        { text: " plus Testcontainers PostgreSQL integration tests, hash-locked dependencies (uv, --require-hashes), fail-fast typed config, and a full Docker Compose stack (API, worker, reranker, frontend, PostgreSQL, Milvus, Redis, MinIO, etcd)." },
       ],
     ],
     tags: [
@@ -115,6 +123,8 @@ export const projects: Project[] = [
       "ARQ",
       "MinIO",
       "Docker Compose",
+      "React",
+      "Testcontainers",
     ],
   },
   {
